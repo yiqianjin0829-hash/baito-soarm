@@ -1,3 +1,6 @@
 __pycache__/
 *.pyc
 so101-latency/camera_snapshots/
+# start-view photos show the room: keep them local (public repo)
+so101-color/results_rollout/*.jpg
+so101-color/watch.log
