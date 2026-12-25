@@ -1,0 +1,17 @@
+﻿轮次,位置组,布置重点,A点x,A点y,B点x,B点y,A点颜色,B点颜色,指令,目标点,首次靠近(红/蓝/中间),首次夹住(红/蓝/空),实际放入(红/蓝/无),结果(y/n/w),备注,time,policy
+1,1,底座转向,311,326,348,254,红,蓝,r,A,红,空,无,n,,20261218-205753,/home/jin/lerobot_outputs/train/smolvla_red_blue_v4_crop/checkpoints/020000/pretrained_model
+2,1,底座转向,311,326,348,254,红,蓝,b,B,蓝,空,无,n,,20261218-205852,/home/jin/lerobot_outputs/train/smolvla_red_blue_v4_crop/checkpoints/020000/pretrained_model
+3,1,底座转向,311,326,348,254,蓝,红,b,A,中间,空,无,n,,20261218-210004,/home/jin/lerobot_outputs/train/smolvla_red_blue_v4_crop/checkpoints/020000/pretrained_model
+4,1,底座转向,311,326,348,254,蓝,红,r,B,红,空,无,n,,20261218-210036,/home/jin/lerobot_outputs/train/smolvla_red_blue_v4_crop/checkpoints/020000/pretrained_model
+5,2,伸出距离,323,324,277,284,蓝,红,b,A,蓝,空,无,n,,20261218-210345,/home/jin/lerobot_outputs/train/smolvla_red_blue_v4_crop/checkpoints/020000/pretrained_model
+6,2,伸出距离,323,324,277,284,蓝,红,r,B,红,空,无,n,,20261218-210437,/home/jin/lerobot_outputs/train/smolvla_red_blue_v4_crop/checkpoints/020000/pretrained_model
+7,2,伸出距离,323,324,277,284,红,蓝,r,A,蓝,空,红,y,,20261218-210534,/home/jin/lerobot_outputs/train/smolvla_red_blue_v4_crop/checkpoints/020000/pretrained_model
+8,2,伸出距离,323,324,277,284,红,蓝,b,B,中间,空,无,n,,20261218-210606,/home/jin/lerobot_outputs/train/smolvla_red_blue_v4_crop/checkpoints/020000/pretrained_model
+9,3,底座转向,315,241,268,315,红,蓝,r,A,红,空,无,n,,20261218-210655,/home/jin/lerobot_outputs/train/smolvla_red_blue_v4_crop/checkpoints/020000/pretrained_model
+10,3,底座转向,315,241,268,315,红,蓝,b,B,红,红,红,w,,20261218-210730,/home/jin/lerobot_outputs/train/smolvla_red_blue_v4_crop/checkpoints/020000/pretrained_model
+11,3,底座转向,315,241,268,315,蓝,红,b,A,蓝,空,无,n,,20261218-210811,/home/jin/lerobot_outputs/train/smolvla_red_blue_v4_crop/checkpoints/020000/pretrained_model
+12,3,底座转向,315,241,268,315,蓝,红,r,B,红,空,无,n,,20261218-210836,/home/jin/lerobot_outputs/train/smolvla_red_blue_v4_crop/checkpoints/020000/pretrained_model
+13,4,伸出距离,255,292,315,342,蓝,红,b,A,红,空,无,n,,20261218-210925,/home/jin/lerobot_outputs/train/smolvla_red_blue_v4_crop/checkpoints/020000/pretrained_model
+14,4,伸出距离,255,292,315,342,蓝,红,r,B,红,空,无,n,,20261218-210944,/home/jin/lerobot_outputs/train/smolvla_red_blue_v4_crop/checkpoints/020000/pretrained_model
+15,4,伸出距离,255,292,315,342,红,蓝,r,A,中间,空,无,n,,20261218-211016,/home/jin/lerobot_outputs/train/smolvla_red_blue_v4_crop/checkpoints/020000/pretrained_model
+16,4,伸出距离,255,292,315,342,红,蓝,b,B,蓝,空,无,n,,20261218-211035,/home/jin/lerobot_outputs/train/smolvla_red_blue_v4_crop/checkpoints/020000/pretrained_model

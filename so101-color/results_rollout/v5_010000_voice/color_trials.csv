@@ -1,0 +1,15 @@
+time,policy,color,result,ticks,slow_ticks,smooth,blend,replan,voice_text
+20261219-154957,/home/jin/lerobot_outputs/train/smolvla_red_blue_v5_fixed/checkpoints/010000/pretrained_model,red,y,135,0,7,15,25,Pick the red one.
+20261219-155032,/home/jin/lerobot_outputs/train/smolvla_red_blue_v5_fixed/checkpoints/010000/pretrained_model,red,w,151,0,7,15,25,Take the red block and put it into the tape roll.
+20261219-155059,/home/jin/lerobot_outputs/train/smolvla_red_blue_v5_fixed/checkpoints/010000/pretrained_model,blue,y,145,0,7,15,25,Take the blue one.
+20261219-155130,/home/jin/lerobot_outputs/train/smolvla_red_blue_v5_fixed/checkpoints/010000/pretrained_model,red,y,147,0,7,15,25,Pick the red one.
+20261219-155157,/home/jin/lerobot_outputs/train/smolvla_red_blue_v5_fixed/checkpoints/010000/pretrained_model,blue,y,145,0,7,15,25,Pick the blue one.
+20261219-155807,/home/jin/lerobot_outputs/train/smolvla_red_blue_v5_fixed/checkpoints/010000/pretrained_model,red,y,162,0,7,15,25,Take the red one.
+20261219-155841,/home/jin/lerobot_outputs/train/smolvla_red_blue_v5_fixed/checkpoints/010000/pretrained_model,red,y,151,0,7,15,25,Pick the red one.
+20261219-155915,/home/jin/lerobot_outputs/train/smolvla_red_blue_v5_fixed/checkpoints/010000/pretrained_model,blue,y,155,0,7,15,25,Take the blue one.
+20261219-160002,/home/jin/lerobot_outputs/train/smolvla_red_blue_v5_fixed/checkpoints/010000/pretrained_model,red,y,146,0,7,15,25,Take the red one.
+20261219-160024,/home/jin/lerobot_outputs/train/smolvla_red_blue_v5_fixed/checkpoints/010000/pretrained_model,blue,n,138,0,7,15,25,Take the blue one.
+20261219-160120,/home/jin/lerobot_outputs/train/smolvla_red_blue_v5_fixed/checkpoints/010000/pretrained_model,red,y,155,0,7,15,25,Take the red block.
+20261219-160144,/home/jin/lerobot_outputs/train/smolvla_red_blue_v5_fixed/checkpoints/010000/pretrained_model,blue,n,204,0,7,15,25,Take the blue one.
+20261219-160229,/home/jin/lerobot_outputs/train/smolvla_red_blue_v5_fixed/checkpoints/010000/pretrained_model,red,n,138,0,7,15,25,Pick the red block.
+20261219-160250,/home/jin/lerobot_outputs/train/smolvla_red_blue_v5_fixed/checkpoints/010000/pretrained_model,blue,y,157,0,7,15,25,Pick the blue block.

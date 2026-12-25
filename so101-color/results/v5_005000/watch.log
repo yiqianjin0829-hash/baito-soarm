@@ -1,0 +1,67 @@
+2026-12-19T12:28:48+09:00 Waiting for /home/jin/lerobot_outputs/train/smolvla_red_blue_v5_fixed/checkpoints/005000
+2026-12-19T13:42:19+09:00 Checkpoint ready
+2026-12-19T13:42:19+09:00 Evaluating smolvla on CPU (attempt 1)
+回放数据集 ['red_blue_v5_fixed_trim']
+WARNING:root:No accelerated backend detected. Using default cpu, this will be slow.
+WARNING:lerobot.configs.policies:Device 'cuda' is not available. Switching to 'cpu'.
+Loading  HuggingFaceTB/SmolVLM2-500M-Video-Instruct weights ...
+[transformers] `torch_dtype` is deprecated! Use `dtype` instead!
+Loading weights:   0%|          | 0/489 [00:00<?, ?it/s]Loading weights:  16%|█▌        | 77/489 [00:00<00:00, 768.53it/s]Loading weights:  34%|███▍      | 168/489 [00:00<00:00, 803.74it/s]Loading weights: 100%|██████████| 489/489 [00:00<00:00, 1738.77it/s]
+Reducing the number of VLM layers to 16 ...
+Loading weights from local directory
+smolvla 固定 1
+smolvla 固定 2
+smolvla 固定 3
+smolvla 固定 4
+smolvla 固定 5
+smolvla 固定 6
+smolvla 固定 7
+smolvla 固定 8
+smolvla 固定 9
+smolvla 固定 10
+smolvla 固定 11
+smolvla 固定 12
+smolvla 固定 13
+smolvla 固定 14
+smolvla 固定 15
+smolvla 固定 16
+smolvla 固定 17
+smolvla 固定 18
+smolvla 固定 19
+smolvla 固定 20
+smolvla 固定 21
+smolvla 固定 22
+smolvla 固定 23
+smolvla 固定 24
+results/v5_005000/smolvla.md
+2026-12-19T13:50:21+09:00 Evaluating act on CPU (attempt 1)
+回放数据集 ['red_blue_v5_fixed_trim']
+WARNING:root:No accelerated backend detected. Using default cpu, this will be slow.
+WARNING:lerobot.configs.policies:Device 'cuda' is not available. Switching to 'cpu'.
+Loading weights from local directory
+act 固定 1
+act 固定 2
+act 固定 3
+act 固定 4
+act 固定 5
+act 固定 6
+act 固定 7
+act 固定 8
+act 固定 9
+act 固定 10
+act 固定 11
+act 固定 12
+act 固定 13
+act 固定 14
+act 固定 15
+act 固定 16
+act 固定 17
+act 固定 18
+act 固定 19
+act 固定 20
+act 固定 21
+act 固定 22
+act 固定 23
+act 固定 24
+results/v5_005000/act.md
+2026-12-19T13:51:29+09:00 Finished, exit code 0

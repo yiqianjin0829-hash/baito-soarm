@@ -12,6 +12,7 @@ The wording is free; what matters is which colour is meant, including negations:
     "red or blue?"                           -> None   (ambiguous: ask again)
 
 Try it without the robot:
+    python voice_command.py --once           # same automatic command rules as ACT and V5
     python voice_command.py                  # speak, see transcript + colour, repeat
     python voice_command.py --text "not the red one, the other"
     python voice_command.py --selftest       # run the built-in parser cases
@@ -19,6 +20,7 @@ Try it without the robot:
 import argparse
 import os
 import re
+import select
 import subprocess
 import tempfile
 import time
@@ -84,6 +86,63 @@ def parse_color(text: str) -> tuple[str | None, str]:
     return None, f"ambiguous (wants {sorted(pos)}, rejects {sorted(neg)})"
 
 
+def direct_color(text):
+    """Match a single colour command in the armed ACT/V5 listening window."""
+    sentence = " ".join(re.findall(r"[a-z']+", text.lower().replace("’", "'")))
+    match = re.fullmatch(
+        r"(?:(?:could|can|would) you )?(?:please )?"
+        r"(?:(?P<verb>pick(?: up)?|take|grab|move|get|bring|carry|put|lift|choose|select|"
+        r"i want|i'd like|give me) )?(?:(?:the|a) )?"
+        r"(?P<color>red|blue|ruby|right)(?: (?P<object>one|block|cube))?"
+        r"(?: up)?(?: (?:and )?(?:put|place|drop|move) it)?"
+        r"(?: (?:into|in|to) (?:the )?tape roll)?(?: please)?",
+        sentence)
+    if not match:
+        return None
+    color = match["color"]
+    if color == "right":
+        # This task selects by colour only. Never map a bare "right" or "move right".
+        if match["verb"] in ("pick", "pick up", "take", "grab") and match["object"]:
+            return "red"
+        return None
+    return "red" if color == "ruby" else color
+
+
+def capture_utterance(mic, timeout=10):
+    """Capture a single 16 kHz utterance. Never transcribe a timed-out partial command."""
+    import numpy as np
+    from faster_whisper.vad import get_speech_timestamps, get_vad_model
+
+    get_vad_model()  # Load before opening the microphone.
+    cmd = ["parec", "--raw", "--rate=16000", "--channels=1", "--format=s16le", "--latency-msec=50"]
+    if mic:
+        cmd.append(f"--device={mic}")
+    with subprocess.Popen(cmd, stdout=subprocess.PIPE) as proc:
+        try:
+            deadline = time.monotonic() + timeout
+            raw = bytearray()
+            check_at = 5120
+            print("正在听，请说 Take the red one 或 Take the blue one。红色也可以说 Ruby。", flush=True)
+            while time.monotonic() < deadline and len(raw) < timeout * 32000:
+                if not select.select([proc.stdout], [], [], 0.25)[0]:
+                    continue
+                data = os.read(proc.stdout.fileno(), 5120)
+                if not data:
+                    raise RuntimeError("麦克风已断开或录音进程退出")
+                raw.extend(data)
+                if len(raw) < check_at:
+                    continue
+                check_at += 5120
+                samples = np.frombuffer(raw, dtype="<i2", count=len(raw)//2).astype(np.float32) / 32768
+                spans = get_speech_timestamps(samples, min_speech_duration_ms=120,
+                                              min_silence_duration_ms=650, speech_pad_ms=0)
+                if spans and len(samples) - spans[-1]["end"] >= 11200:
+                    return samples[max(0, spans[0]["start"] - 4000):]
+            return None
+        finally:
+            proc.terminate()
+
+
 class Listener:
     """Push-to-talk recorder + offline Whisper transcription."""
 
@@ -97,16 +156,26 @@ class Listener:
         print(f"语音模型就绪（{time.time() - t0:.1f}s）")
 
     def record(self) -> Path:
-        path = Path(tempfile.mkstemp(suffix=".wav")[1])
         cmd = ["parecord", "--rate=16000", "--channels=1", "--format=s16le", "--file-format=wav"]
         if self.mic:
             cmd.append(f"--device={self.mic}")
         input("按回车开始说话 ...")
-        proc = subprocess.Popen(cmd + [str(path)], stderr=subprocess.DEVNULL)
-        t0 = time.time()
-        input("🎤 正在录音，说完按回车 ...")
-        time.sleep(0.3)  # keep the tail of the last word
-        proc.terminate(); proc.wait()
+        with tempfile.NamedTemporaryFile(suffix=".wav", delete=False) as wav:
+            path = Path(wav.name)
+        try:
+            proc = subprocess.Popen(cmd + [str(path)])
+            try:
+                t0 = time.time()
+                input("🎤 正在录音，说完按回车 ...")
+                time.sleep(0.3)  # keep the tail of the last word
+                if proc.poll() is not None:
+                    raise RuntimeError("录音进程提前退出，请检查麦克风")
+            finally:
+                proc.terminate()
+                proc.wait()
+        except BaseException:
+            path.unlink(missing_ok=True)
+            raise
         print(f"录了 {time.time() - t0:.1f} 秒")
         return path
 
@@ -129,6 +198,22 @@ class Listener:
         print(f'听到: "{text}"  ({time.time() - t0:.1f}s)  ->  {color or "？"}  [{why}]')
         return color, text
 
+    def listen_once(self) -> tuple[str | None, str]:
+        """Listen only during the placement window's one-shot voice request."""
+        self.last_text = ""
+        samples = capture_utterance(self.mic)
+        if samples is None:
+            print("听音超时，未执行。")
+            return None, ""
+        segments, _ = self.model.transcribe(samples, language="en", beam_size=5,
+                                            hotwords="red, blue, ruby",
+                                            temperature=0, condition_on_previous_text=False)
+        self.last_text = " ".join(s.text.strip() for s in segments).strip()
+        color = direct_color(self.last_text)
+        correction = "将 right 纠正为 red，" if color == "red" and re.search(r"\bright\b", self.last_text, re.I) else ""
+        print(f'听到「{self.last_text}」，{correction}目标 {color or "不明确，未执行"}', flush=True)
+        return color, self.last_text
+
 
 SELFTEST = [
     ("Pick up the red block", "red"), ("grab the blue one please", "blue"),
@@ -147,6 +232,7 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("--text", help="parse this sentence instead of listening")
     p.add_argument("--selftest", action="store_true")
+    p.add_argument("--once", action="store_true", help="test ACT/V5 automatic listening once without a robot")
     p.add_argument("--model", default="small.en", help="tiny.en / base.en / small.en / medium.en")
     p.add_argument("--mic", help="PulseAudio source name (pactl list short sources); default = system default")
     args = p.parse_args()
@@ -159,10 +245,13 @@ def main():
         print(f"{len(SELFTEST) - bad}/{len(SELFTEST)} passed")
         return
     if args.text:
-        print(parse_color(args.text))
+        print(direct_color(args.text) if args.once else parse_color(args.text))
         return
     lis = Listener(args.model, mic=args.mic)
     try:
+        if args.once:
+            lis.listen_once()
+            return
         while True:
             lis.listen()
     except (KeyboardInterrupt, EOFError):

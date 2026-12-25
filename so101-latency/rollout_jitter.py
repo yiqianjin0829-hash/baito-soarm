@@ -43,7 +43,8 @@ FIELDS = (["t_ms", "obs_ms", "infer_ms", "send_ms", "new_chunk"]
 
 # ----------------------------------------------------------------------------------------------- analysis
 def analyze(path):
-    rows = list(csv.DictReader(open(path, newline="")))
+    with open(path, newline="") as stream:
+        rows = list(csv.DictReader(stream))
     if len(rows) < 10:
         print("Too few ticks to analyze."); return
     t = np.array([float(r["t_ms"]) for r in rows])
@@ -96,9 +97,10 @@ def analyze(path):
 
 
 # ----------------------------------------------------------------------------------------------- running
-def glide(robot, target, seconds=2.0, hz=30):
+def glide(robot, target, seconds=2.0, hz=30, *, start=None):
     """Move the follower smoothly from its current pose to `target` (dict of joint.pos)."""
-    start = robot.get_observation()
+    if start is None:
+        start = robot.get_observation()
     cur = np.array([start[f"{j}.pos"] for j in JOINTS])
     goal = np.array([target[f"{j}.pos"] for j in JOINTS])
     steps = max(1, int(seconds * hz))

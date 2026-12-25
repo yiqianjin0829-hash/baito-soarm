@@ -83,8 +83,6 @@ def record_loop(*args, **kwargs):
     return _original_record_loop(*args, **kwargs)
 
 
-rec.record_loop = record_loop
-
 def first_episode_index(argv) -> int:
     """0 for a new dataset; the saved episode count when resuming (--dataset.root=...)."""
     import json
@@ -105,6 +103,7 @@ def first_episode_index(argv) -> int:
 if __name__ == "__main__":
     import sys
 
+    rec.record_loop = record_loop
     first = first_episode_index(sys.argv[1:])
     print(f"\n第一条是第 {first} 条：搬【{COLOR_ZH[color_for(first)]}】方块。{layout_hint(first)}。")
     print("程序一连上机械臂就会立刻开始录第一条。")

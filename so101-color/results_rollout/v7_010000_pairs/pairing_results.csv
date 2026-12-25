@@ -1,0 +1,17 @@
+﻿轮次,布局,类型,A点x,A点y,A点颜色,B点x,B点y,B点颜色,指令,目标点,首次接近,首次夹住,稳定抬起,最终放入,腕部首帧目标色像素,摆放检查,结果,停止原因,time,policy
+1,1,原配对,280,311,红,365,272,蓝,红,A,?,?,?,无,15325,A 红块 已对齐     B 蓝块 已对齐,n,检测到胶带圈处松爪,20261220-170412,/home/jin/lerobot_outputs/train/smolvla_red_blue_v7_position_hf/checkpoints/010000/pretrained_model
+2,1,原配对,280,311,红,365,272,蓝,蓝,B,?,?,?,无,0,A 红块 已对齐     B 蓝块 已对齐,n,检测到胶带圈处松爪,20261220-170431,/home/jin/lerobot_outputs/train/smolvla_red_blue_v7_position_hf/checkpoints/010000/pretrained_model
+3,4,新配对,280,311,红,353,232,蓝,蓝,B,?,?,?,无,0,A 红块 已对齐     B 蓝块 已对齐,n,达到时限,20261220-170454,/home/jin/lerobot_outputs/train/smolvla_red_blue_v7_position_hf/checkpoints/010000/pretrained_model
+4,4,新配对,280,311,红,353,232,蓝,红,A,?,?,?,红,15266,A 红块 已对齐     B 蓝块 已对齐,y,检测到胶带圈处松爪,20261220-170508,/home/jin/lerobot_outputs/train/smolvla_red_blue_v7_position_hf/checkpoints/010000/pretrained_model
+5,2,新配对,307,302,红,365,272,蓝,蓝,B,?,?,?,无,0,A 红块 已对齐     B 蓝块 已对齐,n,达到时限,20261220-170540,/home/jin/lerobot_outputs/train/smolvla_red_blue_v7_position_hf/checkpoints/010000/pretrained_model
+6,2,新配对,307,302,红,365,272,蓝,红,A,?,?,?,红,13366,A 红块 已对齐     B 蓝块 已对齐,y,检测到胶带圈处松爪,20261220-170606,/home/jin/lerobot_outputs/train/smolvla_red_blue_v7_position_hf/checkpoints/010000/pretrained_model
+7,3,原配对,307,302,红,353,232,蓝,红,A,?,?,?,红,13791,A 红块 已对齐     B 蓝块 已对齐,y,检测到胶带圈处松爪,20261220-170637,/home/jin/lerobot_outputs/train/smolvla_red_blue_v7_position_hf/checkpoints/010000/pretrained_model
+8,3,原配对,307,302,红,353,232,蓝,蓝,B,?,?,?,无,1,A 红块 已对齐     B 蓝块 已对齐,n,已离开放置区，未确认松爪，请检查夹爪,20261220-170656,/home/jin/lerobot_outputs/train/smolvla_red_blue_v7_position_hf/checkpoints/010000/pretrained_model
+9,3,原配对,307,302,蓝,353,232,红,红,B,?,?,?,无,0,A 蓝块 已对齐     B 红块 已对齐,n,已离开放置区，未确认松爪，请检查夹爪,20261220-170726,/home/jin/lerobot_outputs/train/smolvla_red_blue_v7_position_hf/checkpoints/010000/pretrained_model
+10,3,原配对,307,302,蓝,353,232,红,蓝,A,?,?,?,蓝,16008,A 蓝块 已对齐     B 红块 已对齐,y,检测到胶带圈处松爪,20261220-170741,/home/jin/lerobot_outputs/train/smolvla_red_blue_v7_position_hf/checkpoints/010000/pretrained_model
+11,2,新配对,307,302,蓝,365,272,红,蓝,A,?,?,?,蓝,15680,A 蓝块 已对齐     B 红块 已对齐,y,检测到胶带圈处松爪,20261220-170807,/home/jin/lerobot_outputs/train/smolvla_red_blue_v7_position_hf/checkpoints/010000/pretrained_model
+12,2,新配对,307,302,蓝,365,272,红,红,B,?,?,?,红,0,A 蓝块 已对齐     B 红块 已对齐,y,检测到胶带圈处松爪,20261220-170830,/home/jin/lerobot_outputs/train/smolvla_red_blue_v7_position_hf/checkpoints/010000/pretrained_model
+13,4,新配对,280,311,蓝,353,232,红,蓝,A,?,?,?,蓝,16395,A 蓝块 已对齐     B 红块 已对齐,y,检测到胶带圈处松爪,20261220-170858,/home/jin/lerobot_outputs/train/smolvla_red_blue_v7_position_hf/checkpoints/010000/pretrained_model
+14,4,新配对,280,311,蓝,353,232,红,红,B,?,?,?,无,0,A 蓝块 已对齐     B 红块 已对齐,n,已离开放置区，未确认松爪，请检查夹爪,20261220-170920,/home/jin/lerobot_outputs/train/smolvla_red_blue_v7_position_hf/checkpoints/010000/pretrained_model
+15,1,原配对,280,311,蓝,365,272,红,红,B,?,?,?,红,0,A 蓝块 已对齐     B 红块 已对齐,y,检测到胶带圈处松爪,20261220-170951,/home/jin/lerobot_outputs/train/smolvla_red_blue_v7_position_hf/checkpoints/010000/pretrained_model
+16,1,原配对,280,311,蓝,365,272,红,蓝,A,?,?,?,蓝,16696,A 蓝块 已对齐     B 红块 已对齐,y,检测到胶带圈处松爪,20261220-171010,/home/jin/lerobot_outputs/train/smolvla_red_blue_v7_position_hf/checkpoints/010000/pretrained_model

@@ -9,6 +9,14 @@ a chunk with each instruction and check which real trajectory (red episode / blu
 
 Reference (v2, expert-only training, 30k steps): red->red 29/40, blue->blue 25/40,
 red-vs-blue prediction difference 4.9 deg while the real trajectories differ by ~8.6 deg.
+
+The nearest-trajectory score above is a weak test: the first ~15 frames of a chunk are standing still, the two
+episodes of a pair start moving at different times (median 14 frames apart at the grasp) and in 11 of 40 pairs
+the two blocks are less than 10 deg of base rotation apart. The "turn" score is the sharper one: in the pairs
+whose two grasps differ by >10 deg of shoulder_pan, does (pan at the end of the red chunk) - (pan at the end of
+the blue chunk) have the same sign as (red grasp pan) - (blue grasp pan)? "gain" = median predicted gap / real
+gap in those pairs (the demonstrations themselves reach 0.64 by frame 50, the end of the chunk).
+29 of the 40 pairs count. v2 30k: turn 29/29 gain 0.59; v3 30k: turn 29/29 gain 0.28.
 """
 import sys
 
@@ -35,14 +43,27 @@ def main(paths, md=None, label=None):
     colour = lambda e: "red" if "red" in ds[start(e)]["task"] else "blue"
     pairs = [(2 * k, 2 * k + 1) for k in range(ds.meta.total_episodes // 2)]
     true_diff = np.mean([np.abs(traj(a) - traj(b)).mean() for a, b in pairs])
+
+    def grasp_pan(e):  # shoulder_pan when the gripper command first closes (falls below 12)
+        n = min(190, int(ep["dataset_to_index"][e]) - start(e))
+        rows = ds.hf_dataset[start(e):start(e) + n]
+        g = np.array([np.asarray(x)[5] for x in rows["action"]])
+        i = np.flatnonzero((g[1:] < 12) & (g[:-1] >= 12))
+        return float(np.asarray(rows["observation.state"][i[0] + 1 if len(i) else int(np.argmax(g))])[0])
+    sep = {}
+    for a, b in pairs:
+        r, bl = (a, b) if colour(a) == "red" else (b, a)
+        sep[a] = grasp_pan(r) - grasp_pan(bl)
+    import smolvla_patch
     for path in paths:
+        smolvla_patch.load_for(path)
         pol = SmolVLAPolicy.from_pretrained(path).to("cuda").eval()
         pre, post = make_pre_post_processors(
             pol.config, pretrained_path=path,
             preprocessor_overrides={"device_processor": {"device": "cuda"},
                                     "rename_observations_processor": {"rename_map": RENAME}})
         went = {c: 0 for c in TASKS}
-        diffs = []
+        diffs, turn, gains = [], 0, []
         for a, b in pairs:
             ref = {colour(a): traj(a), colour(b): traj(b)}
             f = ds[start(a)]
@@ -55,14 +76,19 @@ def main(paths, md=None, label=None):
                 d = {k: np.abs(pred[c] - v).mean() for k, v in ref.items()}
                 went[c] += min(d, key=d.get) == c
             diffs.append(np.abs(pred["red"] - pred["blue"]).mean())
+            if abs(sep[a]) > 10:
+                gap = pred["red"][-5:, 0].mean() - pred["blue"][-5:, 0].mean()
+                turn += gap * sep[a] > 0
+                gains.append(gap / sep[a])
         n = len(pairs)
         print(f"{path}\n  red->red {went['red']}/{n}  blue->blue {went['blue']}/{n}  "
-              f"red-vs-blue prediction diff {np.mean(diffs):.1f} deg (real trajectories differ {true_diff:.1f})", flush=True)
+              f"red-vs-blue prediction diff {np.mean(diffs):.1f} deg (real trajectories differ {true_diff:.1f})  "
+              f"turn {turn}/{len(gains)} gain {np.median(gains):.2f}", flush=True)
         if md:
             from datetime import datetime
             with open(md, "a") as fh:
                 fh.write(f"| {datetime.now():%Y-%m-%d %H:%M} | {label or path} | {went['red']}/{n} | {went['blue']}/{n} "
-                         f"| {np.mean(diffs):.1f} | {true_diff:.1f} |\n")
+                         f"| {np.mean(diffs):.1f} | {true_diff:.1f} | {turn}/{len(gains)} | {np.median(gains):.2f} |\n")
         del pol; torch.cuda.empty_cache()
 
 

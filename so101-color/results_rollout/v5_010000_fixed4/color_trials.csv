@@ -1,0 +1,3 @@
+time,policy,color,result,ticks,slow_ticks,smooth,blend,replan,voice_text
+20261219-154339,/home/jin/lerobot_outputs/train/smolvla_red_blue_v5_fixed/checkpoints/010000/pretrained_model,red,y,239,0,7,15,25,
+20261219-154407,/home/jin/lerobot_outputs/train/smolvla_red_blue_v5_fixed/checkpoints/010000/pretrained_model,blue,y,239,0,7,15,25,

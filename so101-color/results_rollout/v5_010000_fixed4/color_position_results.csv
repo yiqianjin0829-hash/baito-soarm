@@ -1,0 +1,3 @@
+﻿轮次,位置组,布置重点,A点x,A点y,B点x,B点y,A点颜色,B点颜色,指令,目标点,首次靠近(红/蓝/中间),首次夹住(红/蓝/空),实际放入(红/蓝/无),结果(y/n/w),备注,time,policy
+1,1,底座转向,311,326,348,254,红,蓝,r,A,红,红,红,y,,20261219-154339,/home/jin/lerobot_outputs/train/smolvla_red_blue_v5_fixed/checkpoints/010000/pretrained_model
+2,1,底座转向,311,326,348,254,红,蓝,b,B,蓝,蓝,蓝,y,,20261219-154407,/home/jin/lerobot_outputs/train/smolvla_red_blue_v5_fixed/checkpoints/010000/pretrained_model

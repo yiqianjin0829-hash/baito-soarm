@@ -1,0 +1,9 @@
+[transformers] `torch_dtype` is deprecated! Use `dtype` instead!
+红蓝对照测试已记录 0/4 轮，结果保存在 results_rollout/v5_010000_fixed4/color_position_results.csv
+Loading  HuggingFaceTB/SmolVLM2-500M-Video-Instruct weights ...
+Loading weights:   0%|          | 0/489 [00:00<?, ?it/s]Loading weights:  98%|█████████▊| 481/489 [00:00<00:00, 4806.82it/s]Loading weights: 100%|██████████| 489/489 [00:00<00:00, 4813.20it/s]
+Reducing the number of VLM layers to 16 ...
+Loading weights from local directory
+policy: /home/jin/lerobot_outputs/train/smolvla_red_blue_v5_fixed/checkpoints/010000/pretrained_model | chunk 50 | smooth 7 blend 15 replan 25
+连接时会上扭矩，退出时会断扭。请先支撑好从臂。
+确认从臂已支撑、夹爪空置且工作区已清空，输入 yes 连接，其他输入退出 
