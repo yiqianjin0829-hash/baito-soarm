@@ -1,0 +1,11 @@
+# 训练产物体积大，只留在本地
+logs/
+outputs/
+runs/
+wandb/
+videos/
+*.pt
+*.pth
+*.onnx
+*.ckpt
+*.tar.gz

@@ -1,6 +1,7 @@
 # SO-ARM101 / LeRobot 实验仓库
 
 和用户用**中文**沟通。这个仓库是公开的：不要把账号、令牌、密码、公司内部信息写进仓库。
+仓库有两个 remote：`origin` 是公开的 `Kin0829/baito-soarm`，`private` 是私人仓库 `Kin0829/baito-private`（SSH，host 别名 `github-kin0829`；gh 登录的是公司账号，不要用它推个人仓库）。日报放 `private/`；`private/`、照片视频、嵌了摄像头画面的 HTML 只能推到 private，`.git/hooks/pre-push` 会拦住推到 origin。公司发的手册和代码包哪个仓库都不放。
 私有的交接笔记（课程路线、公司文档要点、日报格式）不在仓库里，在 Windows D 盘：
 `D:\soarm_handoff\HANDOFF.md`。在 Ubuntu 上，它位于 D 盘（卷标 `Data`）挂载后的
 `soarm_handoff/HANDOFF.md`，一般是 `/media/<用户名>/Data/soarm_handoff/HANDOFF.md`，没挂载的话先在文件管理器里点一下 Data 盘。

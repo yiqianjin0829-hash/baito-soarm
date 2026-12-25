@@ -1,0 +1,129 @@
+--- a/deploy/robots/g1_29dof/main.cpp
++++ b/deploy/robots/g1_29dof/main.cpp
+@@ -45,17 +45,18 @@
+     
+     // Initialize FSM
+     auto & joy = FSMState::lowstate->joystick;
++    auto & kb = FSMState::keyboard; // keyboard alternative to the gamepad
+     auto fsm = std::make_unique<CtrlFSM>(new State_Passive(FSMMode::Passive));
+     fsm->states.back()->registered_checks.emplace_back(
+         std::make_pair(
+-            [&]()->bool{ return joy.LT.pressed && joy.up.on_pressed; }, // L2 + Up
++            [&]()->bool{ return (joy.LT.pressed && joy.up.on_pressed) || (kb->on_pressed && kb->key() == "1"); }, // L2 + Up, or key 1
+             (int)FSMMode::FixStand
+         )
+     );
+     fsm->add(new State_FixStand(FSMMode::FixStand));
+     fsm->states.back()->registered_checks.emplace_back(
+         std::make_pair(
+-            [&]()->bool{ return joy.RB.pressed && joy.X.on_pressed; }, // R1 + X
++            [&]()->bool{ return (joy.RB.pressed && joy.X.on_pressed) || (kb->on_pressed && kb->key() == "2"); }, // R1 + X, or key 2
+             FSMMode::Velocity
+         )
+     );
+@@ -63,6 +64,8 @@
+ 
+     std::cout << "Press [L2 + Up] to enter FixStand mode.\n";
+     std::cout << "And then press [R1 + X] to start controlling the robot.\n";
++    std::cout << "Keyboard (this terminal): 1 = stand up, 2 = start policy, 0 = passive (stop)\n";
++    std::cout << "  w/s forward/back, a/d left/right, q/e turn (+/-0.1 per press), space = zero\n";
+ 
+     while (true)
+     {
+--- a/deploy/include/FSM/FSMState.h
++++ b/deploy/include/FSM/FSMState.h
+@@ -14,7 +14,8 @@
+         // register for all states
+         registered_checks.emplace_back(
+             std::make_pair(
+-                []()->bool{ return lowstate->joystick.LT.pressed && lowstate->joystick.B.on_pressed; },
++                []()->bool{ return (lowstate->joystick.LT.pressed && lowstate->joystick.B.on_pressed)
++                              || (keyboard && keyboard->on_pressed && keyboard->key() == "0"); }, // L2 + B, or key 0
+                 (int)FSMMode::Passive
+             )
+         );
+--- a/deploy/robots/g1_29dof/src/State_RLBase.cpp
++++ b/deploy/robots/g1_29dof/src/State_RLBase.cpp
+@@ -3,30 +3,43 @@
+ #include "isaaclab/envs/mdp/observations.h"
+ #include "isaaclab/envs/mdp/actions/joint_actions.h"
+ #include <unordered_map>
++#include <algorithm>
++#include <cmath>
+ 
+ namespace isaaclab
+ {
+-// keyboard velocity commands
++// keyboard velocity commands (latched)
+ // change "velocity_commands" observation name in policy deploy.yaml to "keyboard_velocity_commands"
++// w/s, a/d, q/e change lin_vel_x / lin_vel_y / ang_vel_z by one step per key press; space sets all to zero.
++// The command is kept until changed and clamped to the command ranges in deploy.yaml.
+ REGISTER_OBSERVATION(keyboard_velocity_commands)
+ {
+-    std::string key = FSMState::keyboard->key();
+     static auto cfg = env->cfg["commands"]["base_velocity"]["ranges"];
+-
+-    static std::unordered_map<std::string, std::vector<float>> key_commands = {
+-        {"w", {1.0f, 0.0f, 0.0f}},
+-        {"s", {-1.0f, 0.0f, 0.0f}},
+-        {"a", {0.0f, 1.0f, 0.0f}},
+-        {"d", {0.0f, -1.0f, 0.0f}},
+-        {"q", {0.0f, 0.0f, 1.0f}},
+-        {"e", {0.0f, 0.0f, -1.0f}}
++    static std::vector<float> cmd = {0.0f, 0.0f, 0.0f};
++    static std::string last_key;
++    static const char* names[3] = {"lin_vel_x", "lin_vel_y", "ang_vel_z"};
++    static const std::unordered_map<std::string, std::pair<int, float>> key_steps = {
++        {"w", {0, 0.1f}}, {"s", {0, -0.1f}},
++        {"a", {1, 0.1f}}, {"d", {1, -0.1f}},
++        {"q", {2, 0.1f}}, {"e", {2, -0.1f}}
+     };
+-    std::vector<float> cmd = {0.0f, 0.0f, 0.0f};
+-    if (key_commands.find(key) != key_commands.end())
++
++    std::string key = FSMState::keyboard->key();
++    if (!key.empty() && key != last_key) // act once per key press (the policy runs in its own thread)
+     {
+-        // TODO: smooth and limit the velocity commands
+-        cmd = key_commands[key];
++        bool changed = false;
++        if (key == " ") { cmd = {0.0f, 0.0f, 0.0f}; changed = true; }
++        auto it = key_steps.find(key);
++        if (it != key_steps.end())
++        {
++            int i = it->second.first;
++            float v = std::round((cmd[i] + it->second.second) * 100.0f) / 100.0f;
++            cmd[i] = std::clamp(v, cfg[names[i]][0].as<float>(), cfg[names[i]][1].as<float>());
++            changed = true;
++        }
++        if (changed) spdlog::info("velocity command: vx={:.2f} vy={:.2f} wz={:.2f}", cmd[0], cmd[1], cmd[2]);
+     }
++    last_key = key;
+     return cmd;
+ }
+ 
+--- a/deploy/robots/g1_29dof/config/config.yaml
++++ b/deploy/robots/g1_29dof/config/config.yaml
+@@ -33,5 +33,5 @@
+       ]
+     ]
+   Velocity:
+-    # policy_dir: config/policy/velocity
+-    policy_dir: ../../../logs/rsl_rl/unitree_g1_29dof_velocity
+\ 文件末尾没有换行符
++    policy_dir: config/policy/velocity
++    # policy_dir: ../../../logs/rsl_rl/unitree_g1_29dof_velocity
+\ 文件末尾没有换行符
+--- a/deploy/robots/g1_29dof/config/policy/velocity/v0/params/deploy.yaml
++++ b/deploy/robots/g1_29dof/config/policy/velocity/v0/params/deploy.yaml
+@@ -38,8 +38,8 @@
+     clip: null
+     scale: [1.0, 1.0, 1.0]
+     history_length: 5
+-  velocity_commands:
+-  # keyboard_velocity_commands:
++  keyboard_velocity_commands:
++  # velocity_commands:
+     params: {command_name: base_velocity}
+     clip: null
+     scale: [1.0, 1.0, 1.0]
